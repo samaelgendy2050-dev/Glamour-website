@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Login | Glamour Rose{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-box">
+    <div class="auth-logo">Glamour<span>Rose</span></div>
+    <h2>Welcome Back</h2>
+    <p class="auth-sub">Sign in to your account</p>
+    {% if messages %}{% for msg in messages %}<div class="auth-error">{{ msg }}</div>{% endfor %}{% endif %}
+    <form method="POST" class="auth-form">
+      {% csrf_token %}
+      <div class="form-group"><label>Username</label><input type="text" name="username" placeholder="Your username" required autofocus></div>
+      <div class="form-group"><label>Password</label><input type="password" name="password" placeholder="Your password" required></div>
+      <button type="submit" class="btn-primary" style="width:100%;justify-content:center">Login →</button>
+    </form>
+    <div class="auth-footer">
+      Don't have an account? <a href="{% url 'accounts:register' %}">Create one</a>
+    </div>
+  </div>
+  <div class="auth-visual">
+    <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=800&q=85" alt="beauty">
+  </div>
+</div>
+{% endblock %}

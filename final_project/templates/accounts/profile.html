@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}My Profile | Glamour Rose{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="section-label centered">👤 Account</div>
+  <h1>My <em>Profile</em></h1>
+</div>
+<div class="section-wrap"><div class="inner">
+  <div class="profile-grid">
+    <div class="profile-sidebar">
+      <div class="profile-avatar">{{ user.username|first|upper }}</div>
+      <div class="profile-name">{{ user.username }}</div>
+      <div class="profile-email">{{ user.email }}</div>
+      <div class="profile-joined">Member since {{ user.date_joined|date:"M Y" }}</div>
+      <div class="profile-links">
+        <a href="{% url 'shop:favorites' %}" class="profile-link">♥ My Favorites</a>
+        <a href="{% url 'shop:product_list' %}" class="profile-link">🛍️ Shop Now</a>
+        <a href="{% url 'accounts:logout' %}" class="profile-link logout">⬅ Logout</a>
+      </div>
+    </div>
+    <div class="profile-main">
+      <h3>My Orders <span class="count-badge">{{ orders.count }}</span></h3>
+      {% if orders %}
+        <div class="orders-list">
+          {% for order in orders %}
+          <div class="order-card">
+            <div class="order-card-header">
+              <div>
+                <strong>Order #{{ order.pk }}</strong>
+                <span style="color:var(--ink-soft);font-size:.8rem;margin-left:1rem">{{ order.created_at|date:"d M Y" }}</span>
+              </div>
+              <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+            </div>
+            <div class="order-card-items">
+              {% for item in order.items.all %}
+              <div class="order-item-row">
+                <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+                <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                <span>EGP {{ item.get_total }}</span>
+              </div>
+              {% endfor %}
+            </div>
+            <div class="order-card-footer">
+              <span>📍 {{ order.city }} — {{ order.address|truncatechars:40 }}</span>
+              <strong>Total: EGP {{ order.total_price }}</strong>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding:3rem">
+          <div class="empty-icon">📦</div>
+          <h3>No orders yet</h3>
+          <p>Your orders will appear here after you shop.</p>
+          <a href="{% url 'shop:product_list' %}" class="btn-primary">Start Shopping</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div></div>
+{% endblock %}

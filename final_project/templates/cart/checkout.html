@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Checkout | Glamour Rose{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="section-label centered">Secure Checkout 🔒</div>
+  <h1>Complete Your <em>Order</em></h1>
+</div>
+
+<div class="section-wrap">
+  <div class="inner">
+    <div class="checkout-grid">
+
+      <!-- FORM -->
+      <div class="checkout-form-wrap">
+        <form method="POST" class="checkout-form">
+          {% csrf_token %}
+
+          <div class="form-section">
+            <div class="form-section-title">👤 Personal Information</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" name="full_name" placeholder="Your full name" required
+                  {% if user.is_authenticated %}value="{{ user.get_full_name|default:user.username }}"{% endif %}>
+              </div>
+              <div class="form-group">
+                <label>Email Address *</label>
+                <input type="email" name="email" placeholder="your@email.com" required
+                  {% if user.is_authenticated %}value="{{ user.email }}"{% endif %}>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Phone Number *</label>
+              <input type="tel" name="phone" placeholder="+20 1XX XXX XXXX" required>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">📍 Delivery Address</div>
+            <div class="form-group">
+              <label>Street Address *</label>
+              <input type="text" name="address" placeholder="Building, Street, District" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>City *</label>
+                <select name="city" required>
+                  <option value="">Select city...</option>
+                  <option>Cairo</option><option>Alexandria</option><option>Giza</option>
+                  <option>Sharm El-Sheikh</option><option>Hurghada</option><option>Luxor</option>
+                  <option>Aswan</option><option>Mansoura</option><option>Tanta</option>
+                  <option>Port Said</option><option>Suez</option><option>Ismailia</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Postal Code</label>
+                <input type="text" name="postal_code" placeholder="e.g. 11511">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">💳 Payment Method</div>
+            <div class="payment-options">
+              <label class="payment-option active">
+                <input type="radio" name="payment" value="cod" checked>
+                <span class="pay-icon">💵</span>
+                <div><strong>Cash on Delivery</strong><br><small>Pay when your order arrives</small></div>
+              </label>
+              <label class="payment-option">
+                <input type="radio" name="payment" value="card">
+                <span class="pay-icon">💳</span>
+                <div><strong>Credit / Debit Card</strong><br><small>Visa, Mastercard, Meeza</small></div>
+              </label>
+              <label class="payment-option">
+                <input type="radio" name="payment" value="vodafone">
+                <span class="pay-icon">📱</span>
+                <div><strong>Vodafone Cash</strong><br><small>Mobile payment</small></div>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">📝 Order Notes</div>
+            <div class="form-group">
+              <label>Special Instructions (optional)</label>
+              <textarea name="notes" rows="3" placeholder="Any special delivery instructions or requests..."></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary btn-place-order">
+            🛍️ Place Order — EGP {{ cart.get_total }}
+          </button>
+        </form>
+      </div>
+
+      <!-- ORDER SUMMARY -->
+      <div class="checkout-summary">
+        <h3>Order Summary</h3>
+        {% for item in cart %}
+        <div class="co-item">
+          <img src="{{ item.image }}" alt="{{ item.name }}">
+          <div class="co-item-info">
+            <div class="co-item-name">{{ item.name }}</div>
+            <div class="co-item-qty">Qty: {{ item.quantity }}</div>
+          </div>
+          <div class="co-item-price">EGP {{ item.total }}</div>
+        </div>
+        {% endfor %}
+        <div class="summary-divider"></div>
+        <div class="summary-row"><span>Subtotal</span><span>EGP {{ cart.get_total }}</span></div>
+        <div class="summary-row"><span>Shipping</span>
+          <span>{% if cart.get_total >= 500 %}<span class="free-badge">FREE</span>{% else %}EGP 50{% endif %}</span>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-row summary-total"><span>Total</span>
+          <span>EGP {% if cart.get_total >= 500 %}{{ cart.get_total }}{% else %}{{ cart.get_total|add:'50' }}{% endif %}</span>
+        </div>
+        <div class="secure-badges">
+          <div class="secure-item">🔒 SSL Secured</div>
+          <div class="secure-item">🛡️ Safe Checkout</div>
+          <div class="secure-item">↩️ Easy Returns</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.payment-option').forEach(opt => {
+  opt.addEventListener('click', () => {
+    document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('active'));
+    opt.classList.add('active');
+  });
+});
+</script>
+{% endblock %}

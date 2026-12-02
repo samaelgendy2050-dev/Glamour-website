@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Glamour Rose — Luxury Cosmetics Egypt{% endblock %}
+
+{% block content %}
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-bg">
+    <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=1600&q=90" alt="hero" class="hero-bg-img">
+    <div class="hero-overlay"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-tag">✨ New Collection 2025</div>
+    <h1>
+      Beauty that<br>
+      <em>Tells Your</em><br>
+      Story
+    </h1>
+    <p class="hero-sub">
+      Discover luxury skincare, makeup &amp; fragrance.<br>
+      Clean ingredients. Stunning results. Every day.
+    </p>
+    <div class="hero-ctas">
+      <a href="{% url 'shop:product_list' %}" class="btn-primary">Shop Collection</a>
+      <a href="{% url 'shop:product_list' %}?category=skincare" class="btn-glass">Skincare Edit ↗</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-num">200+</div><div class="stat-label">Products</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat-item"><div class="stat-num">50K+</div><div class="stat-label">Clients</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Cruelty Free</div></div>
+    </div>
+  </div>
+
+  <!-- Floating product cards -->
+  <div class="hero-products">
+    {% for product in featured_products|slice:":3" %}
+    <div class="hero-card" style="animation-delay: {{ forloop.counter0 }}00ms">
+      <img src="{{ product.image_url }}" alt="{{ product.name }}">
+      <div class="hero-card-info">
+        <div class="hero-card-name">{{ product.name }}</div>
+        <div class="hero-card-price">EGP {{ product.price }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ═══ MARQUEE STRIP ═══ -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    {% for cat in categories %}
+      <span>{{ cat.icon }} {{ cat.name }}</span> <span class="mx">✦</span>
+    {% endfor %}
+    {% for cat in categories %}
+      <span>{{ cat.icon }} {{ cat.name }}</span> <span class="mx">✦</span>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- ═══ CATEGORIES ═══ -->
+<div class="cats-section">
+  <div class="inner">
+    <div class="section-header centered">
+      <div class="section-label">Explore</div>
+      <h2 class="section-title">Shop by <em>Category</em></h2>
+    </div>
+    <div class="cats-grid">
+      <a href="{% url 'shop:product_list' %}" class="cat-card cat-all">
+        <div class="cat-card-icon">🛍️</div>
+        <div class="cat-card-name">All Products</div>
+        <div class="cat-card-count">{{ featured_products.count }}+ items</div>
+      </a>
+      {% for cat in categories %}
+      <a href="{% url 'shop:product_list' %}?category={{ cat.slug }}" class="cat-card">
+        <div class="cat-card-icon">{{ cat.icon }}</div>
+        <div class="cat-card-name">{{ cat.name }}</div>
+        <div class="cat-card-desc">{{ cat.description|truncatewords:6 }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FEATURED ═══ -->
+{% if featured_products %}
+<div class="section-wrap">
+  <div class="inner">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Hand Picked</div>
+        <h2 class="section-title">Featured <em>Products</em></h2>
+      </div>
+      <a href="{% url 'shop:product_list' %}" class="section-link">View All →</a>
+    </div>
+    <div class="products-grid">
+      {% for product in featured_products %}
+      {% include 'partials/product_card.html' %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ═══ PROMO BANNER ═══ -->
+<div class="promo-banner">
+  <div class="promo-bg">
+    <img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=1400&q=80" alt="promo">
+    <div class="promo-overlay"></div>
+  </div>
+  <div class="promo-content">
+    <div class="section-label" style="color:#f9c2d0;">Limited Offer</div>
+    <h2>Free Shipping on Orders Over<br><em>EGP 500</em></h2>
+    <p>Complimentary delivery anywhere in Egypt. Today only.</p>
+    <a href="{% url 'shop:product_list' %}" class="btn-primary">Shop Now</a>
+  </div>
+</div>
+
+<!-- ═══ NEW ARRIVALS ═══ -->
+{% if new_arrivals %}
+<div class="section-wrap dark-section">
+  <div class="inner">
+    <div class="section-header">
+      <div>
+        <div class="section-label" style="color:var(--gold);">Just Dropped</div>
+        <h2 class="section-title" style="color:#fff;">New <em>Arrivals</em></h2>
+      </div>
+      <a href="{% url 'shop:product_list' %}" class="section-link" style="color:var(--rose);">See All →</a>
+    </div>
+    <div class="products-grid">
+      {% for product in new_arrivals %}
+      {% include 'partials/product_card.html' with dark=True %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ═══ BEST SELLERS ═══ -->
+{% if bestsellers %}
+<div class="section-wrap">
+  <div class="inner">
+    <div class="section-header">
+      <div>
+        <div class="section-label">Customer Favorites</div>
+        <h2 class="section-title">Best <em>Sellers</em></h2>
+      </div>
+      <a href="{% url 'shop:product_list' %}" class="section-link">View All →</a>
+    </div>
+    <div class="products-grid">
+      {% for product in bestsellers %}
+      {% include 'partials/product_card.html' %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ═══ WHY US ═══ -->
+<div class="why-section">
+  <div class="inner">
+    <div class="section-header centered">
+      <div class="section-label" style="justify-content:center;">Our Promise</div>
+      <h2 class="section-title">Why Choose <em>Glamour Rose?</em></h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-card"><div class="why-icon">🌿</div><h3>100% Natural</h3><p>Free from parabens, sulfates and harmful chemicals. Only the best nature offers.</p></div>
+      <div class="why-card"><div class="why-icon">🐰</div><h3>Cruelty Free</h3><p>Certified cruelty-free and vegan-friendly. Beauty that never hurts anyone.</p></div>
+      <div class="why-card"><div class="why-icon">🚚</div><h3>Fast Delivery</h3><p>Ships within 24h. Free delivery on orders over EGP 500 across Egypt.</p></div>
+      <div class="why-card"><div class="why-icon">↩️</div><h3>Easy Returns</h3><p>Not satisfied? Return within 30 days, no questions asked.</p></div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

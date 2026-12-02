@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Favorites | Glamour Rose{% endblock %}
+
+{% block extra_css %}
+<style>
+.fav-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;padding-bottom:1.2rem;border-bottom:1.5px solid var(--border)}
+.btn-clear-all{background:none;border:1.5px solid var(--border);color:var(--ink-soft);padding:.45rem 1.2rem;border-radius:100px;cursor:pointer;font-size:.78rem;font-weight:600;transition:all .3s}
+.btn-clear-all:hover{border-color:var(--rose);color:var(--rose)}
+.fav-remove-x{position:absolute;top:.55rem;right:.55rem;background:rgba(20,9,15,.82);color:#fff;border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.7rem;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s;z-index:5}
+.product-card:hover .fav-remove-x{opacity:1}
+.fav-loading{text-align:center;padding:3rem;color:var(--ink-soft);font-size:.9rem}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="section-label centered">♥ Wishlist</div>
+  <h1>My <em>Favorites</em></h1>
+  <p>Your personally saved beauty picks — all in one place.</p>
+</div>
+
+<div class="section-wrap">
+  <div class="inner">
+
+    <div class="fav-toolbar">
+      <span id="favCountBadge" class="count-badge">Loading...</span>
+      <button class="btn-clear-all" onclick="clearAllFavs()">🗑 Clear All</button>
+    </div>
+
+    <div id="favEmpty" class="empty-state" style="display:none">
+      <div class="empty-icon">🌸</div>
+      <h3>Your wishlist is empty</h3>
+      <p>Tap the ♥ heart on any product to save it here.</p>
+      <a href="{% url 'shop:product_list' %}" class="btn-primary">Browse Products</a>
+    </div>
+
+    <div id="favGrid" class="products-grid" style="display:none"></div>
+
+  </div>
+</div>
+
+{# Pass CSRF token & static URL prefix to JS safely via Django #}
+<script>
+  const CSRF_TOKEN   = "{{ csrf_token }}";
+  const STATIC_URL   = "{% get_static_prefix %}";
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* ─── PRODUCTS_DB built from Django (always matches real DB IDs) ─── */
+const PRODUCTS_DB = {
+  {% for p in all_products %}
+  "{{ p.pk }}": {
+    id: "{{ p.pk }}",
+    name: "{{ p.name|escapejs }}",
+    price: "{{ p.price }}",
+    image: "{{ p.image_url|escapejs }}",
+    category: "{{ p.category.name|escapejs }}",
+    rating: {{ p.rating }},
+    reviews: {{ p.reviews_count }}
+  }{% if not forloop.last %},{% endif %}
+  {% endfor %}
+};
+</script>
+<script>
+/* ─── Helpers ─── */
+function getFavs(){ return JSON.parse(localStorage.getItem('glamour_favs') || '[]').map(String); }
+function setFavs(f){ localStorage.setItem('glamour_favs', JSON.stringify(f.map(String))); }
+
+/* ─── Main render ─── */
+function renderFavorites(){
+  const favs  = getFavs();
+  const grid  = document.getElementById('favGrid');
+  const empty = document.getElementById('favEmpty');
+  const badge = document.getElementById('favCountBadge');
+
+  // Keep ALL saved IDs — don't filter out IDs not in PRODUCTS_DB
+  // (DB IDs may differ from JS data IDs — show what's saved)
+  const valid = favs.filter(id => PRODUCTS_DB[id]);
+  // Only clean up if PRODUCTS_DB has data (avoid wiping favs when DB not loaded)
+  if(typeof PRODUCTS_DB !== 'undefined' && Object.keys(PRODUCTS_DB).length > 0 && valid.length !== favs.length){
+    setFavs(valid);
+  }
+
+  const displayList = (typeof PRODUCTS_DB !== 'undefined' && Object.keys(PRODUCTS_DB).length > 0) ? valid : favs;
+
+  badge.textContent = displayList.length + (displayList.length === 1 ? ' item saved' : ' items saved');
+
+  if(displayList.length === 0){
+    empty.style.display = 'block';
+    grid.style.display  = 'none';
+    grid.innerHTML      = '';
+    return;
+  }
+
+  empty.style.display = 'none';
+  grid.style.display  = 'grid';
+  grid.innerHTML      = '';
+
+  displayList.forEach(id => {
+    const p = PRODUCTS_DB[id];
+    if(!p) return;
+
+    const stars   = '★'.repeat(Math.floor(p.rating));
+    const addUrl  = '/cart/add/' + p.id + '/';
+    const detUrl  = '/products/' + p.id + '/';
+    const imgSrc  = p.image || 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=600&q=85';
+    const fallback = 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=600&q=85';
+
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.id        = 'fav-card-' + p.id;
+    card.innerHTML = `
+      <div class="product-img-wrap">
+        <img src="${imgSrc}" alt="${p.name}" loading="lazy"
+             onerror="this.onerror=null;this.src='${fallback}'">
+        <button class="fav-remove-x" onclick="removeFav('${p.id}')" title="Remove from favorites">✕</button>
+        <div class="product-overlay">
+          <a href="${detUrl}" class="overlay-view-btn">👁 Quick View</a>
+        </div>
+      </div>
+      <div class="product-body">
+        <div class="product-cat">${p.category}</div>
+        <a href="${detUrl}" class="product-name">${p.name}</a>
+        <div class="product-stars">
+          <span class="stars">${stars}</span>
+          <span class="reviews">(${p.reviews} reviews)</span>
+        </div>
+        <div class="product-footer">
+          <div class="product-price"><sup>EGP</sup>${p.price}</div>
+          <form method="POST" action="${addUrl}" style="margin:0">
+            <input type="hidden" name="csrfmiddlewaretoken" value="${CSRF_TOKEN}">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn-add">🛍 Add</button>
+          </form>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+/* ─── Remove single item ─── */
+function removeFav(id){
+  setFavs(getFavs().filter(f => String(f) !== String(id)));
+  const card = document.getElementById('fav-card-' + id);
+  if(card){
+    card.style.transition = 'all .3s ease';
+    card.style.opacity    = '0';
+    card.style.transform  = 'scale(0.85)';
+    setTimeout(renderFavorites, 300);
+  } else {
+    renderFavorites();
+  }
+  // update nav badge
+  if(typeof updateFavNavBadge === 'function') updateFavNavBadge();
+}
+
+/* ─── Clear all ─── */
+function clearAllFavs(){
+  if(!confirm('Remove all items from your wishlist?')) return;
+  setFavs([]);
+  renderFavorites();
+  if(typeof updateFavNavBadge === 'function') updateFavNavBadge();
+}
+
+/* ─── Run on load ─── */
+renderFavorites();
+
+/* ─── Re-render when localStorage changes (e.g. from another tab/page) ─── */
+window.addEventListener('storage', function(e){
+  if(e.key === 'glamour_favs') renderFavorites();
+});
+
+/* ─── Re-render when user navigates back to this page ─── */
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden) renderFavorites();
+});
+window.addEventListener('pageshow', function(e){
+  if(e.persisted) renderFavorites();
+});
+</script>
+{% endblock %}

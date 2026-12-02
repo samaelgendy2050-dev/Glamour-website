@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Contact Us | Glamour Rose{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="section-label centered">Get In Touch</div>
+  <h1>Contact <em>Us</em></h1>
+  <p>We'd love to hear from you. Send us a message and we'll respond within 24 hours.</p>
+</div>
+
+<div class="section-wrap">
+  <div class="inner">
+    <div class="contact-grid">
+      <div class="contact-form-wrap">
+        {% if success %}
+          <div class="success-msg">✅ Thank you! Your message has been sent. We'll get back to you within 24 hours.</div>
+        {% endif %}
+        <form method="POST" class="contact-form">
+          {% csrf_token %}
+          <div class="form-row">
+            <div class="form-group"><label>Full Name</label><input type="text" name="name" placeholder="Your full name" required></div>
+            <div class="form-group"><label>Email Address</label><input type="email" name="email" placeholder="your@email.com" required></div>
+          </div>
+          <div class="form-group"><label>Subject</label><input type="text" name="subject" placeholder="How can we help?"></div>
+          <div class="form-group"><label>Message</label><textarea name="message" rows="6" placeholder="Write your message here..." required></textarea></div>
+          <button type="submit" class="btn-primary" style="width:100%;justify-content:center">Send Message →</button>
+        </form>
+      </div>
+      <div class="contact-info">
+        <h3>Visit Us</h3>
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div><strong>Address</strong><br>123 Beauty Street, Zamalek<br>Cairo, Egypt</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <div><strong>Phone</strong><br>+20 100 123 4567</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📧</div>
+          <div><strong>Email</strong><br>hello@glamourrose.com</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🕐</div>
+          <div><strong>Working Hours</strong><br>Sat–Thu: 10am – 8pm<br>Friday: Closed</div>
+        </div>
+        <div class="contact-socials">
+          <a href="#" class="social-link">📸 Instagram</a>
+          <a href="#" class="social-link">📘 Facebook</a>
+          <a href="#" class="social-link">🎵 TikTok</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

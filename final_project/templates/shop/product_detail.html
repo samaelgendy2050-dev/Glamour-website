@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ product.name }} | Glamour Rose{% endblock %}
+
+{% block content %}
+<div class="section-wrap" style="padding-top:7rem">
+  <div class="inner">
+    <nav class="breadcrumb">
+      <a href="{% url 'shop:home' %}">Home</a><span>/</span>
+      <a href="{% url 'shop:product_list' %}">Products</a><span>/</span>
+      <a href="{% url 'shop:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a><span>/</span>
+      <span class="breadcrumb-current">{{ product.name }}</span>
+    </nav>
+
+    <div class="detail-grid">
+      <div class="detail-img-main">
+        <img src="{{ product.image_url }}" alt="{{ product.name }}">
+        <div class="detail-badges">
+          {% if product.is_new %}<span class="badge badge-new">New Arrival</span>{% endif %}
+          {% if product.is_bestseller %}<span class="badge badge-hot">Best Seller</span>{% endif %}
+        </div>
+        <!-- Favorite button -->
+        <button class="fav-btn" id="favBtn" data-id="{{ product.pk }}" title="Add to Favorites">
+          <svg id="favIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 000-7.78z"/></svg>
+        </button>
+      </div>
+
+      <div class="detail-info">
+        <div class="detail-cat">{{ product.category.icon }} {{ product.category.name }}</div>
+        <h1 class="detail-name">{{ product.name }}</h1>
+        <div class="product-stars" style="font-size:1.1rem;margin-bottom:1.5rem">
+          <span class="stars" style="font-size:1.3rem">{% for i in product.rating_range %}★{% endfor %}</span>
+          <strong style="color:var(--ink)">{{ product.rating }}</strong>
+          <span style="color:var(--ink-soft)">({{ product.reviews_count }} reviews)</span>
+        </div>
+        <div class="detail-price">EGP {{ product.price }}</div>
+        <p class="detail-desc">{{ product.description }}</p>
+        <div class="detail-meta">
+          {% if product.is_new %}<span class="meta-tag">✨ New</span>{% endif %}
+          {% if product.is_bestseller %}<span class="meta-tag">🔥 Best Seller</span>{% endif %}
+          {% if product.is_featured %}<span class="meta-tag">⭐ Editor's Pick</span>{% endif %}
+          <span class="meta-tag">🌿 Cruelty Free</span>
+          <span class="meta-tag">💧 Dermatologist Tested</span>
+        </div>
+
+        <form method="POST" action="{% url 'cart:add' product.pk %}" class="add-form">
+          {% csrf_token %}
+          <div class="qty-wrap">
+            <button type="button" class="qty-btn" id="qtyMinus">−</button>
+            <input type="number" name="quantity" id="qtyInput" value="1" min="1" max="10" class="qty-input">
+            <button type="button" class="qty-btn" id="qtyPlus">+</button>
+          </div>
+          <button type="submit" class="btn-buy">Add to Cart 🛍️</button>
+          <button type="button" class="btn-fav-add" id="favBtnDetail" data-id="{{ product.pk }}">♡ Wishlist</button>
+        </form>
+
+        <div class="trust-badges">
+          <div class="trust-item"><div class="trust-icon">🚚</div><div>Free Shipping<br><small>Orders over EGP 500</small></div></div>
+          <div class="trust-item"><div class="trust-icon">↩️</div><div>Easy Returns<br><small>30-day policy</small></div></div>
+          <div class="trust-item"><div class="trust-icon">🔒</div><div>Secure Pay<br><small>100% protected</small></div></div>
+        </div>
+      </div>
+    </div>
+
+    {% if related_products %}
+    <div style="margin-top:4rem">
+      <div class="section-header">
+        <div><div class="section-label">You Might Also Love</div><h2 class="section-title">Related <em>Products</em></h2></div>
+      </div>
+      <div class="products-grid">
+        {% for p in related_products %}{% with product=p %}{% include 'partials/product_card.html' %}{% endwith %}{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Qty controls
+document.getElementById('qtyMinus').addEventListener('click', () => {
+  const inp = document.getElementById('qtyInput');
+  if (inp.value > 1) inp.value--;
+});
+document.getElementById('qtyPlus').addEventListener('click', () => {
+  const inp = document.getElementById('qtyInput');
+  if (inp.value < 10) inp.value++;
+});
+
+// Favorite on detail page
+const favBtnDetail = document.getElementById('favBtnDetail');
+if (favBtnDetail) {
+  const pid = favBtnDetail.dataset.id;
+  let favs = JSON.parse(localStorage.getItem('glamour_favs') || '[]');
+  if (favs.includes(pid)) favBtnDetail.textContent = '♥ Wishlisted';
+
+  favBtnDetail.addEventListener('click', () => {
+    favs = JSON.parse(localStorage.getItem('glamour_favs') || '[]');
+    if (favs.includes(pid)) {
+      favs = favs.filter(f => f !== pid);
+      favBtnDetail.textContent = '♡ Wishlist';
+    } else {
+      favs.push(pid);
+      favBtnDetail.textContent = '♥ Wishlisted';
+    }
+    localStorage.setItem('glamour_favs', JSON.stringify(favs));
+    showToast(favs.includes(pid) ? 'Added to Wishlist ♥' : 'Removed from Wishlist');
+  });
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast toast-success'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+</script>
+{% endblock %}

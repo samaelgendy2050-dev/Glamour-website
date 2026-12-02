@@ -1,0 +1,50 @@
+{% load static %}
+<div class="product-card {% if dark %}product-card-dark{% endif %}">
+  <div class="product-img-wrap">
+    <img
+      src="{{ product.image_url }}"
+      alt="{{ product.name }}"
+      loading="lazy"
+      onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=600&q=85'"
+    >
+    <div class="product-badges">
+      {% if product.is_new %}<span class="badge badge-new">New</span>{% endif %}
+      {% if product.is_bestseller %}<span class="badge badge-hot">🔥 Best</span>{% endif %}
+      {% if product.is_featured and not product.is_bestseller %}<span class="badge badge-gold">⭐ Pick</span>{% endif %}
+    </div>
+
+    <!-- ♥ Heart Favorite Button -->
+    <button
+      class="card-fav-btn"
+      data-id="{{ product.pk }}"
+      data-name="{{ product.name|escapejs }}"
+      onclick="toggleFavCard(this)"
+      title="Add to Favorites"
+    >
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 000-7.78z"/>
+      </svg>
+    </button>
+
+    <div class="product-overlay">
+      <a href="{% url 'shop:product_detail' product.pk %}" class="overlay-view-btn">👁 Quick View</a>
+    </div>
+  </div>
+
+  <div class="product-body">
+    <div class="product-cat">{{ product.category.name }}</div>
+    <a href="{% url 'shop:product_detail' product.pk %}" class="product-name">{{ product.name }}</a>
+    <div class="product-stars">
+      <span class="stars">{% for i in product.rating_range %}★{% endfor %}</span>
+      <span class="reviews">({{ product.reviews_count }})</span>
+    </div>
+    <div class="product-footer">
+      <div class="product-price"><sup>EGP</sup>{{ product.price }}</div>
+      <form method="POST" action="{% url 'cart:add' product.pk %}" style="margin:0">
+        {% csrf_token %}
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="btn-add">🛍 Add</button>
+      </form>
+    </div>
+  </div>
+</div>

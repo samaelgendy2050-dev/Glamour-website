@@ -1,0 +1,50 @@
+{% load static %}
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">Glamour<span>Rose</span></div>
+        <p class="footer-tagline">Luxury cosmetics for the modern woman. Beauty that feels as good as it looks.</p>
+        <div class="footer-socials">
+          <a href="#" class="social-link" aria-label="Instagram">📸</a>
+          <a href="#" class="social-link" aria-label="Facebook">📘</a>
+          <a href="#" class="social-link" aria-label="TikTok">🎵</a>
+          <a href="#" class="social-link" aria-label="YouTube">▶️</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <div class="footer-heading">Shop</div>
+        <ul class="footer-links">
+          <li><a href="{% url 'shop:product_list' %}">All Products</a></li>
+          {% for cat in categories %}
+          <li><a href="{% url 'shop:product_list' %}?category={{ cat.slug }}">{{ cat.icon }} {{ cat.name }}</a></li>
+          {% endfor %}
+          <li><a href="{% url 'shop:favorites' %}">♥ My Favorites</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <div class="footer-heading">Company</div>
+        <ul class="footer-links">
+          <li><a href="{% url 'shop:about' %}">About Us</a></li>
+          <li><a href="#">Sustainability</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <div class="footer-heading">Help</div>
+        <ul class="footer-links">
+          <li><a href="{% url 'shop:contact' %}">Contact Us</a></li>
+          <li><a href="#">Shipping &amp; Returns</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="{% url 'accounts:login' %}">My Account</a></li>
+          <li><a href="{% url 'cart:detail' %}">My Cart 🛍️</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 GlamourRose. All rights reserved.</span>
+      <span>Made with ♥ for beauty lovers · Egypt</span>
+    </div>
+  </div>
+</footer>

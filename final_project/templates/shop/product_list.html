@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% if active_category %}{{ active_category.name }} — {% endif %}All Products | Glamour Rose{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  {% if active_category %}
+    <div class="section-label centered">{{ active_category.icon }} {{ active_category.name }}</div>
+    <h1>{{ active_category.name }}</h1>
+    <p>{{ active_category.description }}</p>
+  {% else %}
+    <div class="section-label centered">Our Collection</div>
+    <h1>All <em>Products</em></h1>
+    <p>Discover {{ total_count }} curated beauty essentials</p>
+  {% endif %}
+</div>
+
+<div class="filter-bar">
+  <div class="filter-cats">
+    <a href="{% url 'shop:product_list' %}" class="filter-btn {% if not selected_category %}active{% endif %}">🛍️ All</a>
+    {% for cat in categories %}
+      <a href="{% url 'shop:product_list' %}?category={{ cat.slug }}" class="filter-btn {% if selected_category == cat.slug %}active{% endif %}">{{ cat.icon }} {{ cat.name }}</a>
+    {% endfor %}
+  </div>
+  <span class="count-badge">{{ total_count }} products</span>
+</div>
+
+<div class="section-wrap">
+  <div class="inner">
+    {% if products %}
+      <div class="products-grid">
+        {% for product in products %}{% include 'partials/product_card.html' %}{% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🌸</div>
+        <h3>No products found</h3>
+        <p>Try a different category.</p>
+        <a href="{% url 'shop:product_list' %}" class="btn-primary">Browse All</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

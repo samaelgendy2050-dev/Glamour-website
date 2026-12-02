@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Order Confirmed | Glamour Rose{% endblock %}
+{% block content %}
+<div class="success-page">
+  <div class="success-box">
+    <div class="success-anim">✅</div>
+    <h1>Order Confirmed!</h1>
+    <p>Thank you <strong>{{ order.full_name }}</strong>! Your order <strong>#{{ order.pk }}</strong> has been placed successfully.</p>
+    <div class="order-details-box">
+      <div class="order-detail-row"><span>Order #</span><strong>{{ order.pk }}</strong></div>
+      <div class="order-detail-row"><span>Name</span><strong>{{ order.full_name }}</strong></div>
+      <div class="order-detail-row"><span>Email</span><strong>{{ order.email }}</strong></div>
+      <div class="order-detail-row"><span>Phone</span><strong>{{ order.phone }}</strong></div>
+      <div class="order-detail-row"><span>Delivery to</span><strong>{{ order.address }}, {{ order.city }}</strong></div>
+      <div class="order-detail-row"><span>Total Paid</span><strong style="color:var(--rose)">EGP {{ order.total_price }}</strong></div>
+      <div class="order-detail-row"><span>Status</span><span class="status-badge">{{ order.get_status_display }}</span></div>
+    </div>
+    <div class="success-items">
+      <h4>Items Ordered:</h4>
+      {% for item in order.items.all %}
+      <div class="success-item">
+        <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+        <span>{{ item.product.name }} × {{ item.quantity }}</span>
+        <span>EGP {{ item.get_total }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% if order.notes %}
+    <div class="order-notes-box">📝 Note: {{ order.notes }}</div>
+    {% endif %}
+    <p style="color:var(--ink-soft);font-size:.9rem;margin-top:1rem">
+      A confirmation will be sent to <strong>{{ order.email }}</strong>. We'll contact you on <strong>{{ order.phone }}</strong> before delivery.
+    </p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem">
+      <a href="{% url 'shop:home' %}" class="btn-primary">Continue Shopping</a>
+      {% if user.is_authenticated %}
+      <a href="{% url 'accounts:profile' %}" class="btn-outline">View My Orders</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

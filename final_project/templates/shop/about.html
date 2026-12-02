@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}About Us | Glamour Rose{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="section-label centered">Our Story</div>
+  <h1>About <em>Glamour Rose</em></h1>
+  <p>Born from a passion for beauty, built on a foundation of clean, ethical luxury.</p>
+</div>
+
+<div class="section-wrap">
+  <div class="inner">
+    <div class="about-grid">
+      <div class="about-img">
+        <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=800&q=85" alt="Our Story"
+             onerror="this.src='https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=800&q=85'">
+      </div>
+      <div class="about-text">
+        <div class="section-label">Who We Are</div>
+        <h2 class="section-title">Luxury Beauty, <em>Redefined</em></h2>
+        <p>Glamour Rose was founded in 2020 with a single mission: to make luxury cosmetics accessible to every woman who believes she deserves to feel beautiful.</p>
+        <p>We source the finest natural ingredients from around the world and craft formulas that deliver real, visible results. Every product is carefully tested, dermatologist-approved, and 100% cruelty-free.</p>
+        <div style="display:flex;gap:2.5rem;margin-top:2rem">
+          <div><div class="stat-num" style="font-size:2rem;color:var(--rose)">{{ total_products }}+</div><div class="stat-label" style="color:var(--ink-soft)">Products</div></div>
+          <div><div class="stat-num" style="font-size:2rem;color:var(--rose)">50K+</div><div class="stat-label" style="color:var(--ink-soft)">Customers</div></div>
+          <div><div class="stat-num" style="font-size:2rem;color:var(--rose)">5★</div><div class="stat-label" style="color:var(--ink-soft)">Avg Rating</div></div>
+        </div>
+        <div style="margin-top:2rem">
+          <a href="{% url 'shop:product_list' %}" class="btn-primary">Shop Now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="why-section">
+  <div class="inner">
+    <div class="section-header centered">
+      <div class="section-label" style="justify-content:center">Our Values</div>
+      <h2 class="section-title">What We <em>Stand For</em></h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-card"><div class="why-icon">🌿</div><h3>Clean Beauty</h3><p>No parabens, no sulfates, no synthetic fragrances. Only the best nature has to offer.</p></div>
+      <div class="why-card"><div class="why-icon">🐰</div><h3>Cruelty Free</h3><p>Every product certified cruelty-free. We believe beauty should never hurt anyone.</p></div>
+      <div class="why-card"><div class="why-icon">♻️</div><h3>Sustainable</h3><p>Eco-conscious packaging and sustainable sourcing. We care about our planet deeply.</p></div>
+      <div class="why-card"><div class="why-icon">💎</div><h3>Premium Quality</h3><p>Luxury-grade formulas at accessible prices. You deserve nothing but the very best.</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="section-wrap">
+  <div class="inner">
+    <div class="section-header centered">
+      <div class="section-label" style="justify-content:center">The Team</div>
+      <h2 class="section-title">Meet the <em>Experts</em></h2>
+    </div>
+    <div class="team-grid">
+      <div class="team-card">
+        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&q=80" alt="Founder"
+             onerror="this.src='https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=400'">
+        <h4>Nour El-Masry</h4><span>Founder & CEO</span>
+      </div>
+      <div class="team-card">
+        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&q=80" alt="Head Chemist"
+             onerror="this.src='https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400'">
+        <h4>Dr. Layla Hassan</h4><span>Head Chemist</span>
+      </div>
+      <div class="team-card">
+        <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&q=80" alt="Creative Director"
+             onerror="this.src='https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400'">
+        <h4>Sara Khalil</h4><span>Creative Director</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="promo-banner">
+  <div class="promo-bg">
+    <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=1400&q=80" alt="promo"
+         onerror="this.src='https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=1400'">
+    <div class="promo-overlay"></div>
+  </div>
+  <div class="promo-content">
+    <div class="section-label" style="color:#f9c2d0;justify-content:center">Ready to Glow?</div>
+    <h2>Explore Our Full <em>Collection</em></h2>
+    <p>Over {{ total_products }} luxury products waiting to be discovered.</p>
+    <a href="{% url 'shop:product_list' %}" class="btn-primary">Shop Now</a>
+  </div>
+</div>
+{% endblock %}
